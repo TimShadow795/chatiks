@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chatiks — чат стрима по твоим правилам</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@900&family=Rubik:wght@400;700&family=Press+Start+2P&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:#08060d;color:#fff;font:18px/1.5 Rubik,sans-serif;overflow-x:hidden}
+h1,h2,.big{font-family:Unbounded,sans-serif;line-height:1.02;letter-spacing:-.02em}
+#sky{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#sky span{position:absolute;left:100%;white-space:nowrap;font-weight:700;opacity:.17;animation:fly linear forwards}
+#progress{position:fixed;top:0;left:0;height:5px;width:0;background:#9146ff;z-index:10}
+main,section,nav,.tape{position:relative}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;font:900 22px Unbounded,sans-serif}
+.live{font:700 14px Rubik,sans-serif;background:#ff2d55;padding:4px 12px;border-radius:20px;animation:blink 1.4s infinite}
+main{min-height:90vh;display:grid;grid-template-columns:1.15fr 1fr;gap:5vw;align-items:center;padding:20px 5vw 70px}
+h1{font-size:clamp(40px,7vw,112px)}
+h1 i{display:inline-block;font-style:normal;animation:drop .8s cubic-bezier(.2,1.7,.4,1) backwards,colors 6s 2s infinite;cursor:default;transition:translate .2s,scale .2s}
+h1 i:hover{translate:0 -14px;scale:1.2}
+.lead{max-width:430px;color:#b9b2cc;margin:28px 0 34px}
+.btn{display:inline-block;background:#9146ff;color:#fff;text-decoration:none;font:700 21px Rubik,sans-serif;padding:18px 38px;border-radius:14px;box-shadow:8px 8px 0 #fff;transition:.15s}
+.btn:hover{translate:-4px -4px;box-shadow:14px 14px 0 #00f0ff}
+.btn:active{translate:6px 6px;box-shadow:0 0 0 #fff}
+.win{--bg:#000;--fg:#fff;background:var(--bg);color:var(--fg);border:3px solid #9146ff;border-radius:18px;overflow:hidden;box-shadow:18px 18px 0 #2a1650}
+.bar{background:#9146ff;color:#fff;padding:9px 16px;font:700 15px Rubik,sans-serif}
+.chat{height:430px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:10px 16px;overflow-wrap:anywhere}
+.chat p{flex-shrink:0;padding:4px 0;animation:in .4s cubic-bezier(.2,1.6,.4,1)}
+#tilt{perspective:1100px;animation:float 5s ease-in-out infinite}
+#tilt .win{transform:rotateY(-12deg) rotateX(5deg);transition:transform .2s}
+.tape{background:#9146ff;padding:14px 0;rotate:-2.5deg;scale:1.05;white-space:nowrap;overflow:hidden;font:900 30px Unbounded,sans-serif}
+.tape+.tape{background:#fff;color:#000;rotate:2deg;margin-top:-30px}
+.tape div{display:inline-block;animation:run 25s linear infinite}
+.tape+.tape div{animation-direction:reverse}
+section{padding:130px 5vw 40px}
+h2{font-size:clamp(32px,5vw,68px);margin-bottom:44px}
+.rv{opacity:0;translate:0 80px;transition:opacity .7s,translate .7s cubic-bezier(.2,1.6,.4,1)}
+.rv.show{opacity:1;translate:0}
+.lab{display:grid;grid-template-columns:1fr 1.2fr;gap:5vw;align-items:start}
+.keys{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+.keys button{font:700 16px Rubik,sans-serif;color:#fff;background:transparent;border:2px solid #4b3a72;border-radius:30px;padding:10px 18px;cursor:pointer;transition:.15s}
+.keys button:hover{rotate:-4deg;scale:1.08}
+.keys button.on{background:#9146ff;border-color:#9146ff}
+#size{width:100%;accent-color:#9146ff}
+.win.white{--bg:#fff;--fg:#111}
+.win.xp{--bg:#fff;--fg:#111;border-color:#0055e5;border-radius:8px 8px 0 0;font-family:Tahoma,sans-serif}
+.xp .bar{background:#0a5ee8}
+.win.matrix{--fg:#0f6;font-family:monospace}
+.matrix b{color:#bfffd6!important}
+.win.pixel{--bg:#202040;font:11px/1.8 "Press Start 2P",monospace}
+.win.hand{--bg:#0b2545;font:700 25px/1.2 Caveat,cursive}
+.glitch p{animation:glitch 1.6s steps(2) infinite}
+.neon .chat{text-shadow:0 0 7px currentColor,0 0 18px currentColor}
+.rain b{animation:hue 3s linear infinite}
+.jump b{display:inline-block;animation:jump .5s ease-in-out infinite alternate}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px;counter-reset:s}
+.steps div{counter-increment:s;border:3px solid #4b3a72;border-radius:20px;padding:28px;background:#08060d}
+.steps div.show:hover{translate:0 -12px;rotate:-2deg;border-color:#9146ff}
+.steps div::before{content:counter(s);display:inline-block;font:900 80px Unbounded,sans-serif;color:#9146ff;animation:jump 1s ease-in-out infinite alternate}
+.steps h3{font-size:24px}
+.steps p{color:#b9b2cc}
+.end{text-align:center;padding-bottom:130px}
+.big{font-size:clamp(44px,14vw,220px);white-space:nowrap;margin-bottom:40px;cursor:pointer;user-select:none}
+.big i{display:inline-block;font-style:normal;color:#9146ff;text-shadow:6px 6px 0 #fff;animation:wave 1.3s ease-in-out infinite,colors 4s infinite}
+.pop{position:fixed;pointer-events:none;font:900 30px Unbounded,sans-serif;color:#9146ff;z-index:9;animation:pop 1.2s ease-out forwards}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 200px;background:#fff;color:#000;padding:12px 20px;border-radius:10px;transition:.4s;width:max-content;max-width:90vw;z-index:10}
+#toast.show{translate:-50% 0}
+@keyframes fly{to{transform:translateX(calc(-100vw - 100%))}}
+@keyframes blink{50%{opacity:.5}}
+@keyframes drop{from{opacity:0;transform:translateY(-140px) rotate(-30deg)}}
+@keyframes colors{33%{color:#00f0ff}66%{color:#ff4d8d}}
+@keyframes float{50%{translate:0 -18px}}
+@keyframes wave{50%{transform:translateY(-28px) rotate(8deg)}}
+@keyframes in{from{opacity:0;transform:translateX(-70px) scale(.7)}}
+@keyframes run{to{transform:translateX(-50%)}}
+@keyframes glitch{0%,70%,100%{transform:none;text-shadow:none}80%{transform:translateX(6px) skewX(-12deg);text-shadow:-4px 0 #ff004c,4px 0 #00f0ff}90%{transform:translateX(-6px);text-shadow:4px 0 #ff004c,-4px 0 #00f0ff}}
+@keyframes hue{from{filter:hue-rotate(0deg)}to{filter:hue-rotate(360deg)}}
+@keyframes jump{to{translate:0 -8px}}
+@keyframes pop{to{translate:var(--x) var(--y);rotate:200deg;opacity:0}}
+@media(max-width:850px){main,.lab{grid-template-columns:minmax(0,1fr)}#tilt .win{transform:none}.chat{height:340px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}#sky,.pop{display:none}.rv{opacity:1;translate:0}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="sky" aria-hidden="true"></div>
+<nav><span>chatiks</span><span class="live">в эфире</span></nav>
+<main>
+  <div>
+    <h1 id="title">Весь чат. Твои правила.</h1>
+    <p class="lead">Чат стрима в отдельном окне: эмодзи, бейджики, цветные ники. Нужен только ник канала.</p>
+    <a class="btn dl" href="#">Скачать для Windows</a>
+  </div>
+  <div id="tilt"><div class="win"><div class="bar">Чат стрима</div><div class="chat"></div></div></div>
+</main>
+<div class="tape" aria-hidden="true"><div>Опа стрим 🔥 WWWW 💜 Урааа стрим 🎉 </div></div>
+<div class="tape" aria-hidden="true"><div>Привет всем 👋 как дела 😎 GG ✨ </div></div>
+<section>
+  <h2 class="rv">Покрути сам</h2>
+  <div class="lab">
+    <div class="rv">
+      <h3>Тема</h3>
+      <div class="keys" id="themes"><button class="on" data-c="">Чёрная</button><button data-c="white">Белая</button><button data-c="xp">Windows XP</button><button data-c="matrix">Матрица</button><button data-c="pixel">Пиксели</button><button data-c="hand">От руки</button></div>
+      <h3>Эффекты</h3>
+      <div class="keys" id="fx"><button data-c="glitch">Глитч</button><button data-c="neon">Неон</button><button data-c="rain">Радуга</button><button data-c="jump">Прыжки</button></div>
+      <label for="size">Размер текста</label><input id="size" type="range" min="10" max="34" value="18">
+    </div>
+    <div class="rv"><div class="win" id="lab"><div class="bar">Твой вариант</div><div class="chat"></div></div></div>
+  </div>
+</section>
+<section>
+  <h2 class="rv">Три шага до чата</h2>
+  <div class="steps">
+    <div class="rv"><h3>Скачай</h3><p>Установи программу на компьютер с Windows.</p></div>
+    <div class="rv"><h3>Впиши ник</h3><p>Без пароля и регистрации, просто ник канала.</p></div>
+    <div class="rv"><h3>Сделай своим</h3><p>Фон, шрифты, эффекты и свой CSS. Окно можно захватить в OBS.</p></div>
+  </div>
+</section>
+<section class="end">
+  <div class="big" id="w" aria-label="WWWW"><i>W</i><i style="animation-delay:.15s">W</i><i style="animation-delay:.3s">W</i><i style="animation-delay:.45s">W</i></div>
+  <a class="btn dl" href="#">Скачать для Windows</a>
+</section>
+<div id="toast" role="status">Ссылка на скачивание скоро появится</div>
+<script>
+const DOWNLOAD_URL = '';
+const $ = (q) => document.querySelector(q), all = (q) => document.querySelectorAll(q);
+const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+const names = ['sanya_krut','mariwka','denchik228','lisenok','artemiy_k','polinka','kotleta','vladislave','nastya.mp3','tolyan_gg','sonyasleep','grisha_bob','timurka','vikusya','pelmen_top','egorchik'];
+const colors = ['#ff6b6b','#f783ac','#4dabf7','#ff922b','#69db7c','#da77f2','#e8b500','#22b8cf'];
+const lines = ['Привет','Опа стрим 🔥','WWWW','Урааа стрим 🎉','как дела','всем ку 👋','я вовремя?','WWWWWWW','лол 😂','а что сегодня играем','звук топ','это было мощно','что пропустил?','GG','го ещё катку','жиза','пошёл за чаем ☕','стример лучший 💜','ааааа ЧТО','клип в студию'];
+let n = 0;
+function say(text) {
+  const k = n++;
+  all('.chat').forEach((box) => {
+    const p = document.createElement('p'), b = document.createElement('b');
+    b.textContent = names[k % names.length]; b.style.color = colors[k % colors.length];
+    p.append(b, ': ' + text); box.append(p);
+    if (box.children.length > 16) box.firstChild.remove();
+  });
+}
+['Привет','Опа стрим 🔥','WWWW','Урааа стрим 🎉','как дела'].forEach(say);
+(function tick() { say(rnd(lines)); setTimeout(tick, 400 + Math.random() * 900); })();
+setInterval(() => {
+  if (document.hidden) return;
+  const s = document.createElement('span');
+  s.textContent = rnd(lines); s.style.cssText = `top:${Math.random() * 95}%;color:${rnd(colors)};font-size:${16 + Math.random() * 26}px;animation-duration:${9 + Math.random() * 9}s`;
+  s.onanimationend = () => s.remove(); $('#sky').append(s);
+}, 500);
+function burst(x, y, count) {
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('span');
+    s.className = 'pop'; s.textContent = rnd(['W','💜','🔥','🎉']);
+    s.style.cssText = `left:${x}px;top:${y}px;--x:${Math.random() * 500 - 250}px;--y:${Math.random() * 500 - 350}px;animation-delay:${i * 15}ms`;
+    s.onanimationend = () => s.remove(); document.body.append(s);
+  }
+}
+addEventListener('click', (e) => burst(e.clientX, e.clientY, e.target.closest('.dl, #w') ? 40 : 6));
+addEventListener('scroll', () => $('#progress').style.width = scrollY / (document.body.scrollHeight - innerHeight) * 100 + '%');
+all('.dl').forEach((a) => {
+  if (DOWNLOAD_URL) a.href = DOWNLOAD_URL;
+  else a.onclick = (e) => { e.preventDefault(); $('#toast').classList.add('show'); setTimeout(() => $('#toast').classList.remove('show'), 2500); };
+});
+all('#themes button').forEach((btn) => btn.onclick = () => {
+  all('#themes button').forEach((x) => { x.classList.toggle('on', x === btn); if (x.dataset.c) $('#lab').classList.toggle(x.dataset.c, x === btn); });
+});
+all('#fx button').forEach((btn) => btn.onclick = () => $('#lab').classList.toggle(btn.dataset.c, btn.classList.toggle('on')));
+$('#size').oninput = (e) => $('#lab .chat').style.fontSize = e.target.value + 'px';
+$('#tilt').onpointermove = (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  $('#tilt .win').style.transform = `rotateY(${((e.clientX - r.left) / r.width - .5) * 24}deg) rotateX(${(.5 - (e.clientY - r.top) / r.height) * 16}deg)`;
+};
+$('#tilt').onpointerleave = () => $('#tilt .win').style.transform = '';
+const seen = new IntersectionObserver((list) => list.forEach((e) => e.target.classList.toggle('show', e.isIntersecting)));
+all('.rv').forEach((el) => seen.observe(el));
+new IntersectionObserver(([e]) => {
+  if (e.isIntersecting) for (let k = 0; k < 6; k++) setTimeout(() => burst(Math.random() * innerWidth, innerHeight * .8, 8), k * 200);
+}, { threshold: .6 }).observe($('#w'));
+let i = 0;
+$('#title').innerHTML = $('#title').textContent.split(' ').map((w) => `<span style="display:inline-block">${[...w].map((c) => `<i style="animation-delay:${i * .05}s,${2 + i++ * .08}s">${c}</i>`).join('')}</span>`).join(' ');
+all('.tape div').forEach((d) => d.textContent = d.textContent.repeat(10));
+</script>
+</body>
+</html>
