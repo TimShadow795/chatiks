@@ -16,6 +16,9 @@ h1,h2,.big{font-family:Unbounded,sans-serif;line-height:1.02;letter-spacing:-.02
 main,section,nav,.tape{position:relative}
 nav{display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;font:900 22px Unbounded,sans-serif}
 .live{font:700 14px Rubik,sans-serif;background:#ff2d55;padding:4px 12px;border-radius:20px;animation:blink 1.4s infinite}
+.nav-right{display:flex;align-items:center;gap:16px}
+.src{font:700 14px Rubik,sans-serif;color:#fff;text-decoration:none;border:2px solid #9146ff;padding:5px 14px;border-radius:20px;transition:.15s;white-space:nowrap}
+.src:hover{background:#9146ff;rotate:-3deg}
 main{min-height:90vh;display:grid;grid-template-columns:1.15fr 1fr;gap:5vw;align-items:center;padding:20px 5vw 70px}
 h1{font-size:clamp(40px,7vw,112px)}
 h1 i{display:inline-block;font-style:normal;animation:drop .8s cubic-bezier(.2,1.7,.4,1) backwards,colors 6s 2s infinite;cursor:default;transition:translate .2s,scale .2s}
@@ -86,7 +89,7 @@ h2{font-size:clamp(32px,5vw,68px);margin-bottom:44px}
 <body>
 <div id="progress"></div>
 <div id="sky" aria-hidden="true"></div>
-<nav><span>chatiks</span><span class="live">в эфире</span></nav>
+<nav><span>chatiks</span><div class="nav-right"><span class="live">в эфире</span><a class="src" href="https://github.com/TimShadow795/chatiks/tree/main/source" target="_blank" rel="noopener">source code</a></div></nav>
 <main>
   <div>
     <h1 id="title">Весь чат. Твои правила.</h1>
